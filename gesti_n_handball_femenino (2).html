@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Handball Club - Gestión y Asistencia</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --card-bg-2: #273549;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --border: #334155;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #eab308;
+      --info: #3b82f6;
+      --purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    .overlay {
+      min-height: 100vh;
+      background: rgba(15, 23, 42, 0.88);
+      padding-bottom: 64px;
+    }
+
+    select, input, textarea {
+      background: #0f172a;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .accent-bg {
+      background-color: var(--accent);
+    }
+    .accent-bg:hover {
+      background-color: var(--accent-hover);
+    }
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-inner {
+      background: var(--card-bg-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .st-btn {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 8px;
+      background: #0f172a;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .st-btn:not(:disabled):hover {
+      border-color: #64748b;
+      color: #fff;
+    }
+    .st-btn.active-P  { background: var(--success); color: #052e16; border-color: var(--success); }
+    .st-btn.active-A  { background: var(--danger);  color: #fff;    border-color: var(--danger); }
+    .st-btn.active-R  { background: var(--warning); color: #422006; border-color: var(--warning); }
+    .st-btn.active-PE { background: var(--info);    color: #fff;    border-color: var(--info); }
+    .st-btn.active-L  { background: var(--purple);  color: #fff;    border-color: var(--purple); }
+
+    .bar-bg {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #fbbf24);
+      border-radius: 999px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .clickable {
+      cursor: pointer;
+      text-decoration: underline dotted var(--accent);
+      text-underline-offset: 3px;
+    }
+    .clickable:hover {
+      color: var(--accent);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Estilos de Podio Olímpico */
+    .podium-gold {
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.22) 0%, rgba(30, 41, 59, 0.96) 100%);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 12px 30px -10px rgba(250, 204, 21, 0.25);
+    }
+    .podium-silver {
+      background: linear-gradient(180deg, rgba(203, 213, 225, 0.20) 0%, rgba(30, 41, 59, 0.96) 100%);
+      border: 1px solid rgba(203, 213, 225, 0.45);
+    }
+    .podium-bronze {
+      background: linear-gradient(180deg, rgba(217, 119, 6, 0.22) 0%, rgba(30, 41, 59, 0.96) 100%);
+      border: 1px solid rgba(217, 119, 6, 0.45);
+    }
+  </style>
+</head>
+<body>
+<div class="overlay">
+  <!-- Header Fijo -->
+  <header class="sticky top-0 z-40 border-b border-slate-700/80 bg-slate-900/95 backdrop-blur-md px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="headerLogo" class="w-11 h-11 rounded-xl accent-bg flex items-center justify-center text-2xl font-bold overflow-hidden shrink-0 shadow-md">
+          🤾‍♀️
+        </div>
+        <div>
+          <h1 id="clubTitle" class="text-lg sm:text-xl font-extrabold leading-tight">Handball Club</h1>
+          <p id="clubSubtitle" class="text-xs text-slate-400">Garra, equipo y compromiso en cada entrenamiento</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="categorySelect" title="Seleccionar Categoría" class="text-xs sm:text-sm font-semibold"></select>
+        <span id="roleBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-400/40">
+          Vista Jugadora / Pública
+        </span>
+        <button id="authBtn" class="accent-bg text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+          🔐 Modo Entrenador
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-5">
+    <!-- Banner de Bienvenida -->
+    <div id="welcomeBanner" class="rounded-2xl px-4 py-3 mb-5 text-sm border border-orange-500/40 bg-gradient-to-r from-orange-500/20 to-slate-800/90 text-slate-100"></div>
+
+    <!-- Barra de Pestañas -->
+    <nav id="tabsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-slate-700 pb-3 mb-5">
+      <button class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="general">📊 General / Categorías</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="asistencia">📋 Asistencia</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="top5">🏆 Top 5 Mensual</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="fisico">💪 Entrenamiento Físico</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="convocatoria">📣 Convocatoria</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="partidos">⚽ Partidos</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="mensajes">💬 Mensajes Privados</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="plantel">👥 Plantel</button>
+      <!-- Exclusivas de Modo Entrenador -->
+      <button class="tab-btn coach-only shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="alertas">📧 Alertas Email</button>
+      <button class="tab-btn coach-only shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700 bg-slate-800 text-slate-300 transition" data-tab="personalizar">🎨 Personalizar</button>
+    </nav>
+
+    <!-- Contenedor Principal -->
+    <section id="tabContent"></section>
+  </main>
+</div>
+
+<!-- Modal: Modo Entrenador -->
+<div class="modal-backdrop" id="authModal">
+  <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 max-w-md w-full shadow-2xl">
+    <h3 class="text-lg font-extrabold mb-1">🔐 Modo Entrenador</h3>
+    <p class="text-xs text-slate-400 mb-4" id="authModalDesc"></p>
+    <div class="flex flex-col gap-1.5 mb-3">
+      <label class="text-xs font-semibold text-slate-300">Categoría a editar</label>
+      <select id="authCatSelect" class="w-full"></select>
+    </div>
+    <div class="flex flex-col gap-1.5 mb-2">
+      <label class="text-xs font-semibold text-slate-300">Clave de acceso del entrenador titular</label>
+      <input type="password" id="coachKeyInput" placeholder="Ingresá la clave de esta categoría" class="w-full" />
+    </div>
+    <p id="authError" class="text-rose-400 text-xs font-semibold mb-3 min-h-[16px]"></p>
+    <div class="flex justify-end gap-2">
+      <button class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white transition" onclick="closeModal('authModal')">Cancelar</button>
+      <button class="px-4 py-2 rounded-xl text-xs font-bold accent-bg text-white transition" onclick="submitCoachAuth()">Activar Modo Entrenador</button>
+    </div>
+    <p class="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-700">
+      Claves por defecto: Mayores (<b class="text-slate-200">may1</b>), Juveniles (<b class="text-slate-200">juv2</b>), Cadetes (<b class="text-slate-200">cad3</b>), Infantil / Menores (<b class="text-slate-200">inf4</b> - Matías).
+    </p>
+  </div>
+</div>
+
+<!-- Modal: Ficha Detallada de Jugadora -->
+<div class="modal-backdrop" id="playerModal">
+  <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div class="flex items-center justify-between gap-2 mb-4 pb-2 border-b border-slate-700">
+      <h3 id="pmTitle" class="text-lg font-extrabold">Detalle de Jugadora</h3>
+      <button class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold" onclick="closeModal('playerModal')">✖</button>
+    </div>
+    <div id="pmBody"></div>
+  </div>
+</div>
+
+<!-- Toast de notificación -->
+<div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white border border-slate-600 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2">
+  <span id="toastIcon">✅</span>
+  <span id="toastMsg">Listo</span>
+</div>
+
+<script>
+  const STORAGE_KEY = 'handball_club_app_v5';
+  const COACH_ONLY_TABS = new Set(['alertas', 'personalizar']);
+
+  // Estados de asistencia simplificados (sin opción S)
+  const STATUS_META = {
+    P:  { label: 'Presente',  short: 'P',  weight: 1,    badgeClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' },
+    R:  { label: 'Retardo',   short: 'R',  weight: 0.75, badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-400/30' },
+    PE: { label: 'Permiso',   short: 'PE', weight: 0.5,  badgeClass: 'bg-blue-500/20 text-blue-300 border border-blue-400/30' },
+    L:  { label: 'Lesionada', short: 'L',  weight: 0.5,  badgeClass: 'bg-purple-500/20 text-purple-300 border border-purple-400/30' },
+    A:  { label: 'Ausente',   short: 'A',  weight: 0,    badgeClass: 'bg-rose-500/20 text-rose-300 border border-rose-400/30' }
+  };
+
+  function todayISO() { return new Date().toISOString().slice(0, 10); }
+  function currentMonthISO() { return todayISO().slice(0, 7); }
+  function daysAgoISO(n) {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return d.toISOString().slice(0, 10);
+  }
+  function daysAheadISO(n) {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function showToast(msg, icon = '✅') {
+    const t = document.getElementById('toast');
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+  }
+
+  function getEmojiForPct(pct) {
+    if (pct >= 100) return '🔥🏆';
+    if (pct >= 90)  return '🌟🥇';
+    if (pct >= 80)  return '😄💪';
+    if (pct >= 70)  return '🙂👍';
+    if (pct >= 60)  return '😐📈';
+    if (pct >= 45)  return '😕⚠️';
+    if (pct >= 30)  return '😟📉';
+    if (pct >= 15)  return '😣🚨';
+    if (pct > 0)    return '😭💔';
+    return '👻❌';
+  }
+
+  const DEFAULT_DATA = {
+    settings: {
+      clubName: 'Handball Club',
+      subtitle: 'Garra, equipo y compromiso en cada entrenamiento',
+      welcome: '¡Bienvenidas! Seleccioná tu categoría arriba para ver asistencias, el Top 5 mensual, convocatorias, partidos y cargar tu Gym.',
+      accentColor: '#f97316',
+      bgUrl: '',
+      logoUrl: '',
+      coachEmail: 'entrenador@handballclub.com'
+    },
+    categories: [
+      { id: 'mayores',   name: 'Mayores / Primera',  coachName: 'Entrenador Titular', key: 'may1' },
+      { id: 'juveniles', name: 'Juveniles',          coachName: 'Entrenador Titular', key: 'juv2' },
+      { id: 'cadetes',   name: 'Cadetes',            coachName: 'Entrenador Titular', key: 'cad3' },
+      { id: 'infantil',  name: 'Infantil / Menores', coachName: 'Matías',             key: 'inf4' }
+    ],
+    players: [
+      { id: 'p1',  catId: 'mayores',   name: 'Camila López',    active: true },
+      { id: 'p2',  catId: 'mayores',   name: 'Sofía Martínez',  active: true },
+      { id: 'p3',  catId: 'mayores',   name: 'Valentina Gómez', active: true },
+      { id: 'p4',  catId: 'mayores',   name: 'Lucía Fernández', active: true },
+      { id: 'p5',  catId: 'mayores',   name: 'Julieta Morales', active: true },
+      { id: 'p6',  catId: 'mayores',   name: 'Martina Pérez',   active: false },
+      { id: 'p7',  catId: 'juveniles', name: 'Julieta Díaz',    active: true },
+      { id: 'p8',  catId: 'juveniles', name: 'Agustina Torres', active: true },
+      { id: 'p9',  catId: 'juveniles', name: 'Micaela Ruiz',    active: true },
+      { id: 'p10', catId: 'cadetes',   name: 'Renata Silva',    active: true },
+      { id: 'p11', catId: 'cadetes',   name: 'Abril Romero',    active: true },
+      { id: 'p12', catId: 'infantil',  name: 'Zoe Álvarez',     active: true },
+      { id: 'p13', catId: 'infantil',  name: 'Emma Castro',     active: true }
+    ],
+    attendance: {},
+    gymLogs: [
+      { id: 'g1', catId: 'mayores',  playerId: 'p1',  date: daysAgoISO(1), type: 'club',  attended: true,  rpe: 8, note: 'Fuerza tren inferior' },
+      { id: 'g2', catId: 'mayores',  playerId: 'p2',  date: daysAgoISO(2), type: 'extra', attended: true,  rpe: 6, note: 'Cardio 40 min' },
+      { id: 'g3', catId: 'mayores',  playerId: 'p3',  date: daysAgoISO(3), type: 'club',  attended: false, rpe: null, note: 'Ausente con aviso' },
+      { id: 'g4', catId: 'infantil', playerId: 'p12', date: daysAgoISO(2), type: 'club',  attended: true,  rpe: 5, note: 'Coordinación y salto' }
+    ],
+    callups: {
+      mayores: {
+        rival: 'Deportivo Sur',
+        date: daysAheadISO(4),
+        time: '19:30',
+        location: 'Polideportivo Municipal',
+        notes: 'Llegar 45 minutos antes con camiseta titular y alternativa.',
+        playerIds: ['p1', 'p2', 'p4', 'p5']
+      },
+      infantil: {
+        rival: 'Club Barrio Parque',
+        date: daysAheadISO(5),
+        time: '10:30',
+        location: 'Cancha Auxiliar',
+        notes: 'Traer botella de agua y zapatillas de salón.',
+        playerIds: ['p12', 'p13']
+      }
+    },
+    matches: [
+      {
+        id: 'm1',
+        catId: 'mayores',
+        title: 'Fecha 4 - Torneo Apertura',
+        date: daysAgoISO(5),
+        rival: 'Atlético Norte',
+        ourScore: 26,
+        rivalScore: 22,
+        ourScorer: 'Camila López (8)',
+        rivalScorer: 'Ana Herrera (6)',
+        videoUrl1: 'https://youtube.com',
+        videoUrl2: '',
+        sheetData: '',
+        sheetName: '',
+        sheetType: ''
+      }
+    ],
+    messages: [
+      { id: 'msg1', catId: 'mayores',  playerName: 'Sofía Martínez', date: daysAgoISO(1), text: 'Profe, el jueves salgo 10 min tarde de la facu y llego justo al físico.' },
+      { id: 'msg2', catId: 'infantil', playerName: 'Zoe Álvarez',    date: daysAgoISO(1), text: 'Matías, ¿el sábado llevamos zapatillas de salón?' }
+    ]
+  };
+
+  (function seedAttendance() {
+    const days = [daysAgoISO(1), daysAgoISO(3), daysAgoISO(5), daysAgoISO(8), daysAgoISO(10), daysAgoISO(12)];
+    const patterns = {
+      p1:  ['P','P','P','P','P','P'],
+      p2:  ['P','R','P','P','P','P'],
+      p4:  ['PE','P','P','P','P','P'],
+      p5:  ['P','P','R','P','A','P'],
+      p3:  ['P','A','A','A','A','P'],
+      p7:  ['P','P','P','P','R','P'],
+      p8:  ['P','A','P','PE','P','P'],
+      p9:  ['A','A','A','A','P','P'],
+      p10: ['P','P','P','P','P','R'],
+      p11: ['P','R','PE','P','P','P'],
+      p12: ['P','P','P','P','P','P'],
+      p13: ['P','P','A','P','R','P']
+    };
+    Object.entries(patterns).forEach(([pid, arr]) => {
+      const p = DEFAULT_DATA.players.find(x => x.id === pid);
+      if (!p) return;
+      days.forEach((d, idx) => {
+        const k = `${p.catId}|${d}`;
+        if (!DEFAULT_DATA.attendance[k]) DEFAULT_DATA.attendance[k] = {};
+        DEFAULT_DATA.attendance[k][pid] = arr[idx];
+      });
+    });
+  })();
+
+  let state = loadState();
+  let currentCatId = state.categories[0]?.id || 'mayores';
+  let currentTab = 'general';
+  let unlockedCats = {};
+  let selectedDate = todayISO();
+  let selectedMonth = currentMonthISO();
+  let editingGymId = null;
+
+  const RPE_LABELS = {
+    1: 'Nada intenso / Muy suave',
+    2: 'Muy leve',
+    3: 'Leve / Suave',
+    4: 'Algo moderado',
+    5: 'Moderado',
+    6: 'Un poco duro',
+    7: 'Intenso / Duro',
+    8: 'Muy intenso',
+    9: 'Extremadamente intenso',
+    10: 'Súper intenso / Máximo'
+  };
+
+  function getRpeBadge(rpe, attended = true) {
+    if (attended === false) return `<span class="text-[11px] text-slate-500">—</span>`;
+    if (rpe === null || rpe === undefined || rpe === '') return `<span class="text-[11px] text-slate-400">Sin RPE</span>`;
+    const n = Number(rpe);
+    let cls = 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+    if (n >= 9) cls = 'bg-rose-500/20 text-rose-300 border border-rose-400/40';
+    else if (n >= 7) cls = 'bg-orange-500/20 text-orange-300 border border-orange-400/40';
+    else if (n >= 4) cls = 'bg-amber-500/20 text-amber-300 border border-amber-400/40';
+    return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${cls}" title="${RPE_LABELS[n] || ''}">RPE ${n}/10</span>`;
+  }
+
+  function updateRpeLabel(sliderId, labelId) {
+    const el = document.getElementById(sliderId);
+    const lbl = document.getElementById(labelId);
+    if (!el || !lbl) return;
+    const v = Number(el.value);
+    lbl.textContent = `${v} — ${RPE_LABELS[v] || ''}`;
+  }
+
+  function toggleRpeVisibility(selectId, wrapperId) {
+    const sel = document.getElementById(selectId);
+    const wrap = document.getElementById(wrapperId);
+    if (!sel || !wrap) return;
+    wrap.style.opacity = sel.value === 'true' ? '1' : '0.45';
+    wrap.style.pointerEvents = sel.value === 'true' ? 'auto' : 'none';
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.callups) parsed.callups = {};
+        return parsed;
+      }
+    } catch (e) {
+      console.error('Error leyendo localStorage:', e);
+    }
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('No se pudo guardar (posible archivo muy pesado en localStorage).', '⚠️');
+    }
+  }
+
+  function isCoach() { return !!unlockedCats[currentCatId]; }
+  function getCat(catId = currentCatId) { return state.categories.find(c => c.id === catId); }
+  function getPlayersByCat(catId = currentCatId, onlyActive = false) {
+    return state.players.filter(p => p.catId === catId && (!onlyActive || p.active));
+  }
+
+  function getPlayerStats(playerId, monthFilter = null) {
+    const counts = { P:0, A:0, R:0, PE:0, L:0 };
+    const history = [];
+    let total = 0, weighted = 0;
+    Object.entries(state.attendance).forEach(([k, map]) => {
+      const [, date] = k.split('|');
+      if (monthFilter && !date.startsWith(monthFilter)) return;
+      const st = map[playerId];
+      if (st && STATUS_META[st]) {
+        counts[st]++;
+        total++;
+        weighted += STATUS_META[st].weight;
+        history.push({ date, st });
+      }
+    });
+    history.sort((a, b) => b.date.localeCompare(a.date));
+    const pct = total ? Math.round((weighted / total) * 100) : 0;
+    const recent14 = daysAgoISO(14);
+    const absences14 = history.filter(h => h.date >= recent14 && h.st === 'A').length;
+    return { counts, total, pct, emoji: getEmojiForPct(pct), history, absences14 };
+  }
+
+  function applyTheme() {
+    const s = state.settings || {};
+    const cat = getCat();
+    document.documentElement.style.setProperty('--accent', s.accentColor || '#f97316');
+    document.documentElement.style.setProperty('--bg-color', s.bgColor || '#0f172a');
+    document.documentElement.style.setProperty('--card-bg', s.cardColor || '#1e293b');
+    document.documentElement.style.setProperty('--text-main', s.textColor || '#f8fafc');
+    document.body.style.color = s.textColor || '#f8fafc';
+
+    const titleEl = document.getElementById('clubTitle');
+    if (titleEl && s.clubName !== undefined) titleEl.textContent = s.clubName;
+
+    const subtitleEl = document.getElementById('clubSubtitle');
+    if (subtitleEl && s.subtitle !== undefined) subtitleEl.textContent = s.subtitle;
+
+    const welcomeEl = document.getElementById('welcomeBanner');
+    if (welcomeEl && s.welcome !== undefined) welcomeEl.textContent = s.welcome;
+
+    const logoEl = document.getElementById('headerLogo');
+    if (logoEl) {
+      logoEl.innerHTML = s.logoUrl
+        ? `<img src="${s.logoUrl}" alt="Logo" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🤾‍♀️'">`
+        : '🤾‍♀️';
+    }
+
+    const activeBg = (cat && cat.bgUrl) ? cat.bgUrl : s.bgUrl;
+    document.body.style.backgroundImage = activeBg ? `url('${activeBg}')` : 'none';
+  }
+
+  function renderHeader() {
+    const sel = document.getElementById('categorySelect');
+    sel.innerHTML = state.categories.map(c =>
+      `<option value="${c.id}" ${c.id === currentCatId ? 'selected' : ''}>${c.name}</option>`
+    ).join('');
+    sel.onchange = e => {
+      currentCatId = e.target.value;
+      if (!isCoach() && COACH_ONLY_TABS.has(currentTab)) currentTab = 'general';
+      renderAll();
+    };
+
+    const badge = document.getElementById('roleBadge');
+    const authBtn = document.getElementById('authBtn');
+    const cat = getCat();
+
+    if (isCoach()) {
+      badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      badge.textContent = `Modo Entrenador: ${cat?.coachName || 'Titular'} (${cat?.name || ''})`;
+      authBtn.textContent = '🔓 Salir Modo Entrenador';
+      authBtn.className = 'bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-600 transition';
+      authBtn.onclick = () => {
+        delete unlockedCats[currentCatId];
+        if (!isCoach() && COACH_ONLY_TABS.has(currentTab)) currentTab = 'general';
+        renderAll();
+      };
+    } else {
+      badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-400/40';
+      badge.textContent = 'Vista Jugadora / Pública';
+      authBtn.textContent = '🔐 Modo Entrenador';
+      authBtn.className = 'accent-bg text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5';
+      authBtn.onclick = openAuthModal;
+    }
+  }
+
+  function openAuthModal() {
+    const catSel = document.getElementById('authCatSelect');
+    catSel.innerHTML = state.categories.map(c =>
+      `<option value="${c.id}" ${c.id === currentCatId ? 'selected' : ''}>${c.name} — Entrenador: ${c.coachName || 'Sin asignar'}</option>`
+    ).join('');
+    const updateDesc = () => {
+      const c = getCat(catSel.value);
+      document.getElementById('authModalDesc').textContent =
+        `Entrenador asignado a ${c?.name}: ${c?.coachName || 'Sin asignar'}. Ingresá su clave para editar solo esta categoría.`;
+    };
+    catSel.onchange = updateDesc;
+    updateDesc();
+    document.getElementById('coachKeyInput').value = '';
+    document.getElementById('authError').textContent = '';
+    document.getElementById('authModal').classList.add('open');
+  }
+
+  function submitCoachAuth() {
+    const targetCatId = document.getElementById('authCatSelect').value;
+    const val = document.getElementById('coachKeyInput').value.trim();
+    const cat = getCat(targetCatId);
+    if (cat && val === cat.key) {
+      currentCatId = targetCatId;
+      unlockedCats[targetCatId] = true;
+      closeModal('authModal');
+      showToast(`Modo Entrenador activado para ${cat.name}`, '🔓');
+      renderAll();
+    } else {
+      document.getElementById('authError').textContent = 'Clave incorrecta para la categoría seleccionada.';
+    }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function openPlayerDetail(playerId) {
+    const p = state.players.find(x => x.id === playerId);
+    if (!p) return;
+    const st = getPlayerStats(p.id);
+    const gym = state.gymLogs.filter(g => g.playerId === p.id).sort((a,b) => b.date.localeCompare(a.date));
+    const clubGym = gym.filter(g => g.type === 'club' && g.attended !== false).length;
+    const propioGym = gym.filter(g => g.type === 'propio' && g.attended !== false).length;
+    const extraGym = gym.filter(g => g.type === 'extra' && g.attended !== false).length;
+    const rpeLogs = gym.filter(g => g.attended !== false && g.rpe !== null && g.rpe !== undefined && g.rpe !== '');
+    const avgRpe = rpeLogs.length ? (rpeLogs.reduce((a, b) => a + Number(b.rpe), 0) / rpeLogs.length).toFixed(1) : '-';
+
+    document.getElementById('pmTitle').textContent = `${p.name} ${p.active ? '' : '(Baja)'}`;
+    document.getElementById('pmBody').innerHTML = `
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div class="card-inner text-center">
+          <div class="text-2xl font-black accent-text">${st.pct}%</div>
+          <div class="text-xs text-slate-400 mt-1">${st.emoji} Asistencia</div>
+        </div>
+        <div class="card-inner text-center">
+          <div class="text-2xl font-black text-amber-400">${st.counts.R}</div>
+          <div class="text-xs text-slate-400 mt-1">Retardos</div>
+        </div>
+        <div class="card-inner text-center">
+          <div class="text-2xl font-black text-rose-400">${st.absences14}</div>
+          <div class="text-xs text-slate-400 mt-1">Faltas (14d)</div>
+        </div>
+        <div class="card-inner text-center">
+          <div class="text-2xl font-black text-sky-400">${avgRpe}</div>
+          <div class="text-xs text-slate-400 mt-1">RPE Promedio</div>
+        </div>
+      </div>
+
+      <h4 class="text-sm font-bold mb-2">Desglose de estados</h4>
+      <div class="flex flex-wrap gap-1.5 mb-4">
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-900/70 text-emerald-300">Presente: ${st.counts.P}</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-900/70 text-amber-300">Retardo: ${st.counts.R}</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-900/70 text-blue-300">Permiso: ${st.counts.PE}</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-900/70 text-purple-300">Lesionada: ${st.counts.L}</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-900/70 text-rose-300">Ausente: ${st.counts.A}</span>
+      </div>
+
+      <h4 class="text-sm font-bold mb-1">Entrenamiento Físico</h4>
+      <p class="text-xs text-slate-400 mb-2">Gym Club (asistió): <b class="text-white">${clubGym}</b> · Gym Propio: <b class="text-white">${propioGym}</b> · Gym Extra: <b class="text-white">${extraGym}</b></p>
+      ${gym.length ? `
+        <div class="overflow-x-auto mb-4">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead><tr class="border-b border-slate-700 text-slate-400 uppercase"><th class="py-2 pr-2">Fecha</th><th class="py-2 pr-2">Tipo</th><th class="py-2 pr-2">Asistencia</th><th class="py-2 pr-2">RPE</th><th class="py-2">Nota</th></tr></thead>
+            <tbody>
+              ${gym.slice(0,10).map(g => {
+                const att = g.attended !== false;
+                return `<tr class="border-b border-slate-700/60">
+                  <td class="py-2 pr-2 whitespace-nowrap">${g.date}</td>
+                  <td class="py-2 pr-2 font-bold">${g.type.toUpperCase()}</td>
+                  <td class="py-2 pr-2">${att ? '<span class="text-emerald-300 font-semibold">Asistió</span>' : '<span class="text-rose-300 font-semibold">No asistió</span>'}</td>
+                  <td class="py-2 pr-2">${getRpeBadge(g.rpe, att)}</td>
+                  <td class="py-2 text-slate-300">${g.note || '-'}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>` : '<p class="text-xs text-slate-400 mb-4">Sin registros físicos aún.</p>'}
+
+      <h4 class="text-sm font-bold mb-2">Historial reciente de asistencia</h4>
+      ${st.history.length ? `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead><tr class="border-b border-slate-700 text-slate-400 uppercase"><th class="py-2 pr-2">Fecha</th><th class="py-2">Estado</th></tr></thead>
+            <tbody>
+              ${st.history.slice(0,12).map(h => `<tr class="border-b border-slate-700/60"><td class="py-2 pr-2">${h.date}</td><td class="py-2 font-bold">${STATUS_META[h.st].label}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : '<p class="text-xs text-slate-400">Sin registros de asistencia.</p>'}
+    `;
+    document.getElementById('playerModal').classList.add('open');
+  }
+
+  function renderAll() {
+    if (!isCoach() && COACH_ONLY_TABS.has(currentTab)) currentTab = 'general';
+    applyTheme();
+    renderHeader();
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      const isCoachTab = btn.classList.contains('coach-only');
+      btn.style.display = isCoachTab && !isCoach() ? 'none' : 'inline-flex';
+      if (btn.dataset.tab === currentTab) {
+        btn.style.backgroundColor = state.settings.accentColor || '#f97316';
+        btn.style.borderColor = state.settings.accentColor || '#f97316';
+        btn.style.color = '#ffffff';
+      } else {
+        btn.style.backgroundColor = '';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }
+      btn.onclick = () => {
+        if (COACH_ONLY_TABS.has(btn.dataset.tab) && !isCoach()) {
+          openAuthModal();
+          return;
+        }
+        currentTab = btn.dataset.tab;
+        renderAll();
+      };
+    });
+
+    const el = document.getElementById('tabContent');
+    switch (currentTab) {
+      case 'general': renderGeneral(el); break;
+      case 'asistencia': renderAsistencia(el); break;
+      case 'top5': renderTop5(el); break;
+      case 'fisico': renderFisico(el); break;
+      case 'convocatoria': renderConvocatoria(el); break;
+      case 'partidos': renderPartidos(el); break;
+      case 'mensajes': renderMensajes(el); break;
+      case 'plantel': renderPlantel(el); break;
+      case 'alertas': renderAlertas(el); break;
+      case 'personalizar': renderPersonalizar(el); break;
+    }
+  }
+
+  function renderGeneral(el) {
+    const totalActive = state.players.filter(p => p.active).length;
+    const totalMatches = state.matches.length;
+    const allAlerts = state.players.filter(p => p.active && getPlayerStats(p.id).absences14 > 3).length;
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base sm:text-lg font-extrabold">📊 Resumen General del Club</h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-${isCoach() ? '4' : '3'} gap-3">
+          <div class="card-inner text-center"><div class="text-2xl sm:text-3xl font-black accent-text">${state.categories.length}</div><div class="text-xs text-slate-400 mt-1">Categorías</div></div>
+          <div class="card-inner text-center"><div class="text-2xl sm:text-3xl font-black accent-text">${totalActive}</div><div class="text-xs text-slate-400 mt-1">Jugadoras Activas</div></div>
+          <div class="card-inner text-center"><div class="text-2xl sm:text-3xl font-black accent-text">${totalMatches}</div><div class="text-xs text-slate-400 mt-1">Partidos Cargados</div></div>
+          ${isCoach() ? `<div class="card-inner text-center"><div class="text-2xl sm:text-3xl font-black text-rose-400">${allAlerts}</div><div class="text-xs text-slate-400 mt-1">Alertas (&gt;3 faltas/14d)</div></div>` : ''}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${state.categories.map(c => {
+          const players = getPlayersByCat(c.id, true);
+          const avgPct = players.length ? Math.round(players.reduce((a,p) => a + getPlayerStats(p.id).pct, 0) / players.length) : 0;
+          const matches = state.matches.filter(m => m.catId === c.id);
+          const wins = matches.filter(m => Number(m.ourScore) > Number(m.rivalScore)).length;
+          const losses = matches.filter(m => Number(m.ourScore) < Number(m.rivalScore)).length;
+          const draws = matches.length - wins - losses;
+          const gymCount = state.gymLogs.filter(g => g.catId === c.id).length;
+          const alerts = players.filter(p => getPlayerStats(p.id).absences14 > 3).length;
+          return `
+            <div class="card mb-0">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-extrabold text-base">${c.name}</h3>
+                  <div class="text-xs text-slate-400">Entrenador: <b class="text-slate-200">${c.coachName || 'Sin asignar'}</b></div>
+                </div>
+                <button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white transition" onclick="currentCatId='${c.id}';currentTab='asistencia';renderAll();">Ver categoría →</button>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                <span>Asistencia promedio</span>
+                <b class="text-white">${avgPct}% ${getEmojiForPct(avgPct)}</b>
+              </div>
+              <div class="bar-bg mb-3"><div class="bar-fill" style="width:${avgPct}%"></div></div>
+              <div class="flex flex-wrap gap-3 text-xs text-slate-300">
+                <span>👥 ${players.length} activas</span>
+                <span>⚽ G:${wins} E:${draws} P:${losses}</span>
+                <span>💪 ${gymCount} gym</span>
+                ${isCoach() ? `<span class="text-rose-300">🚨 ${alerts} alertas</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderAsistencia(el) {
+    const players = getPlayersByCat(currentCatId, true);
+    const key = `${currentCatId}|${selectedDate}`;
+    const dayMap = state.attendance[key] || {};
+    el.innerHTML = `
+      <div class="card">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h2 class="text-base sm:text-lg font-extrabold">📋 Asistencia — ${getCat()?.name}</h2>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input type="date" id="attDate" value="${selectedDate}" onchange="selectedDate=this.value;renderAll();" class="text-xs sm:text-sm" />
+            ${isCoach() ? `<button class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-slate-950 transition" onclick="markAllPresent()">✅ Todas Presentes</button>` : ''}
+          </div>
+        </div>
+
+        <div class="card-inner mb-4 flex flex-wrap items-center gap-2">
+          <span class="text-[11px] uppercase font-bold text-slate-400 mr-1">Referencias:</span>
+          ${Object.entries(STATUS_META).map(([code, meta]) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${meta.badgeClass}">
+              <b class="font-black">${code}</b> <span>= ${meta.label}</span>
+            </span>
+          `).join('')}
+        </div>
+
+        ${!isCoach() ? `<p class="text-xs text-slate-400 mb-3">Vista de solo lectura (Entrenador asignado: <b class="text-slate-200">${getCat()?.coachName || 'Titular'}</b>). Hacé clic en una jugadora para ver su ficha detallada.</p>` : ''}
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-[11px] uppercase text-slate-400">
+                <th class="py-2.5 pr-3">Jugadora</th>
+                <th class="py-2.5 pr-3">% General</th>
+                <th class="py-2.5">Estado (${selectedDate})</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${players.map(p => {
+                const st = getPlayerStats(p.id);
+                const cur = dayMap[p.id] || '';
+                return `
+                  <tr class="border-b border-slate-700/60 hover:bg-white/[0.02]">
+                    <td class="py-3 pr-3"><span class="clickable font-semibold" onclick="openPlayerDetail('${p.id}')">${p.name}</span></td>
+                    <td class="py-3 pr-3 whitespace-nowrap text-xs sm:text-sm">${st.pct}% ${st.emoji}</td>
+                    <td class="py-3">
+                      <div class="flex flex-wrap gap-1">
+                        ${Object.entries(STATUS_META).map(([code, meta]) => `
+                          <button class="st-btn ${cur === code ? 'active-' + code : ''}"
+                            title="${meta.label}"
+                            ${isCoach() ? `onclick="setAttendance('${p.id}','${code}')"` : 'disabled'}>
+                            ${meta.short}
+                          </button>
+                        `).join('')}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('') || '<tr><td colspan="3" class="py-4 text-center text-slate-400 text-xs">No hay jugadoras activas en esta categoría.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function setAttendance(playerId, code) {
+    if (!isCoach()) return;
+    const key = `${currentCatId}|${selectedDate}`;
+    if (!state.attendance[key]) state.attendance[key] = {};
+    state.attendance[key][playerId] = code;
+    saveState();
+    renderAll();
+  }
+
+  function markAllPresent() {
+    if (!isCoach()) return;
+    const key = `${currentCatId}|${selectedDate}`;
+    if (!state.attendance[key]) state.attendance[key] = {};
+    getPlayersByCat(currentCatId, true).forEach(p => state.attendance[key][p.id] = 'P');
+    saveState();
+    showToast('Todas marcadas como Presente');
+    renderAll();
+  }
+
+  function renderTop5(el) {
+    const ranked = getPlayersByCat(currentCatId, true)
+      .map(p => ({ p, st: getPlayerStats(p.id, selectedMonth) }))
+      .sort((a, b) => b.st.pct - a.st.pct || b.st.counts.P - a.st.counts.P)
+      .slice(0, 5);
+
+    const first = ranked[0];
+    const second = ranked[1];
+    const third = ranked[2];
+    const rest = ranked.slice(3);
+
+    const renderPodiumCard = (item, place, medal, styleClass, heightClass) => {
+      if (!item) return `<div class="hidden md:block"></div>`;
+      return `
+        <div class="${styleClass} rounded-2xl p-4 flex flex-col items-center justify-end text-center ${heightClass} transition hover:scale-[1.02]">
+          <div class="text-3xl sm:text-4xl mb-1">${medal}</div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase bg-black/30 text-white mb-2">${place}° Puesto</span>
+          <div class="clickable font-extrabold text-sm sm:text-base leading-tight mb-1" onclick="openPlayerDetail('${item.p.id}')">${item.p.name}</div>
+          <div class="text-2xl sm:text-3xl font-black text-white">${item.st.pct}%</div>
+          <div class="text-lg mt-0.5">${item.st.emoji}</div>
+          <div class="text-[11px] text-slate-300 mt-1.5">${item.st.counts.P} presentes · ${item.st.counts.R} retardos</div>
+        </div>
+      `;
+    };
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">🏆 Podio Top 5 Mensual — ${getCat()?.name}</h2>
+            <p class="text-xs text-slate-400">Ranking de asistencia y compromiso del mes seleccionado</p>
+          </div>
+          <input type="month" value="${selectedMonth}" onchange="selectedMonth=this.value;renderAll();" class="text-xs sm:text-sm" />
+        </div>
+
+        ${ranked.length ? `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end mb-5 pt-2">
+            <div class="order-2 md:order-1">
+              ${renderPodiumCard(second, 2, '🥈', 'podium-silver', 'md:min-h-[215px]')}
+            </div>
+            <div class="order-1 md:order-2">
+              ${renderPodiumCard(first, 1, '🥇', 'podium-gold', 'md:min-h-[255px]')}
+            </div>
+            <div class="order-3">
+              ${renderPodiumCard(third, 3, '🥉', 'podium-bronze', 'md:min-h-[195px]')}
+            </div>
+          </div>
+
+          ${rest.length ? `
+            <div class="space-y-3">
+              ${rest.map((item, idx) => `
+                <div class="card-inner">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-sm">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-7 h-7 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center text-xs font-black">${idx + 4}°</span>
+                      <span class="clickable font-bold" onclick="openPlayerDetail('${item.p.id}')">${item.p.name}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-slate-400 hidden sm:inline">${item.st.counts.P} presentes</span>
+                      <span class="font-extrabold">${item.st.pct}% ${item.st.emoji}</span>
+                    </div>
+                  </div>
+                  <div class="bar-bg"><div class="bar-fill" style="width:${item.st.pct}%"></div></div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        ` : '<p class="text-xs text-slate-400">Sin datos de asistencia para este mes.</p>'}
+      </div>
+    `;
+  }
+
+  function renderFisico(el) {
+    const players = getPlayersByCat(currentCatId, true);
+    const logs = state.gymLogs.filter(g => g.catId === currentCatId).sort((a,b) => b.date.localeCompare(a.date));
+    const editingLog = editingGymId ? state.gymLogs.find(g => g.id === editingGymId) : null;
+    const isAttendedEdit = editingLog ? editingLog.attended !== false : true;
+    const editRpe = editingLog && editingLog.rpe ? Number(editingLog.rpe) : 6;
+
+    el.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div class="card mb-0" id="playerGymCard">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="font-extrabold text-base">${editingLog ? '✏️ Editar Registro Físico' : '💪 Gym del Club y Gym Extra (Jugadoras)'}</h3>
+            ${editingLog ? `<button class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold" onclick="cancelEditGym()">Cancelar</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+            <div class="flex flex-col gap-1">
+              <label class="text-xs text-slate-400">Jugadora</label>
+              <select id="playerGymSelect">
+                ${players.map(p => `<option value="${p.id}" ${editingLog && editingLog.playerId === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-xs text-slate-400">Fecha</label>
+              <input type="date" id="playerGymDate" value="${editingLog ? editingLog.date : todayISO()}" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+            <div class="flex flex-col gap-1">
+              <label class="text-xs text-slate-400">Tipo de sesión</label>
+              <select id="playerGymType">
+                <option value="club" ${!editingLog || editingLog.type === 'club' ? 'selected' : ''}>Gimnasio del Club</option>
+                <option value="extra" ${editingLog && editingLog.type === 'extra' ? 'selected' : ''}>Gym Extra</option>
+                ${editingLog && editingLog.type === 'propio' && isCoach() ? `<option value="propio" selected>Gimnasio Propio</option>` : ''}
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-xs text-slate-400">Asistencia</label>
+              <select id="playerGymAttended" onchange="toggleRpeVisibility('playerGymAttended','playerRpeWrap')">
+                <option value="true" ${isAttendedEdit ? 'selected' : ''}>✅ Asistí al entrenamiento</option>
+                <option value="false" ${!isAttendedEdit ? 'selected' : ''}>❌ No asistí</option>
+              </select>
+            </div>
+          </div>
+          <div id="playerRpeWrap" class="card-inner mb-3" style="opacity:${isAttendedEdit ? '1' : '0.45'}; pointer-events:${isAttendedEdit ? 'auto' : 'none'};">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-bold text-slate-200">Percepción del Esfuerzo (RPE 1-10)</label>
+              <span id="playerRpeLabel" class="text-xs font-bold accent-text">${editRpe} — ${RPE_LABELS[editRpe]}</span>
+            </div>
+            <input type="range" id="playerGymRpe" min="1" max="10" step="1" value="${editRpe}" class="w-full accent-orange-500 cursor-pointer p-0 border-0 bg-transparent" oninput="updateRpeLabel('playerGymRpe','playerRpeLabel')" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>1 (Nada intenso)</span>
+              <span>5 (Moderado)</span>
+              <span>10 (Súper intenso)</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1 mb-3">
+            <label class="text-xs text-slate-400">Nota opcional (rutina, ejercicios o molestia)</label>
+            <input type="text" id="playerGymNote" value="${editingLog ? (editingLog.note || '').replace(/"/g, '&quot;') : ''}" placeholder="Ej: Sentadillas + 30 min bici" />
+          </div>
+          <button class="accent-bg text-white font-bold text-xs px-4 py-2.5 rounded-xl transition" onclick="savePlayerGymLog()">
+            ${editingLog ? '💾 Actualizar Registro' : '➕ Guardar Registro'}
+          </button>
+        </div>
+
+        <div class="card mb-0">
+          <h3 class="font-extrabold text-base mb-3">🏋️ Registro Entrenador (Gym Club / Propio)</h3>
+          ${isCoach() ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+              <div class="flex flex-col gap-1">
+                <label class="text-xs text-slate-400">Jugadora</label>
+                <select id="coachGymPlayer">${players.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label class="text-xs text-slate-400">Fecha</label>
+                <input type="date" id="coachGymDate" value="${todayISO()}" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+              <div class="flex flex-col gap-1">
+                <label class="text-xs text-slate-400">Tipo</label>
+                <select id="coachGymType"><option value="club">Gimnasio del Club</option><option value="propio">Gimnasio Propio</option></select>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label class="text-xs text-slate-400">Asistencia</label>
+                <select id="coachGymAttended" onchange="toggleRpeVisibility('coachGymAttended','coachRpeWrap')">
+                  <option value="true">✅ Asistió</option>
+                  <option value="false">❌ No asistió</option>
+                </select>
+              </div>
+            </div>
+            <div id="coachRpeWrap" class="card-inner mb-3">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label class="text-xs font-bold text-slate-200">RPE (1-10, opcional)</label>
+                <span id="coachRpeLabel" class="text-xs font-bold accent-text">6 — ${RPE_LABELS[6]}</span>
+              </div>
+              <input type="range" id="coachGymRpe" min="1" max="10" step="1" value="6" class="w-full accent-orange-500 cursor-pointer p-0 border-0 bg-transparent" oninput="updateRpeLabel('coachGymRpe','coachRpeLabel')" />
+            </div>
+            <div class="flex flex-col gap-1 mb-3">
+              <label class="text-xs text-slate-400">Nota</label>
+              <input type="text" id="coachGymNote" placeholder="Ej: Fuerza tren superior" />
+            </div>
+            <button class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition" onclick="addGymLog('coach')">✅ Guardar Registro</button>
+          ` : `<p class="text-xs text-slate-400">Activá el Modo Entrenador con la clave de <b class="text-slate-200">${getCat()?.name}</b> para cargar registros de Gimnasio Propio o administrar el historial.</p>`}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-3">Historial de Entrenamiento Físico — ${getCat()?.name}</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-[11px] uppercase text-slate-400">
+                <th class="py-2 pr-3">Fecha</th>
+                <th class="py-2 pr-3">Jugadora</th>
+                <th class="py-2 pr-3">Tipo</th>
+                <th class="py-2 pr-3">Asistencia</th>
+                <th class="py-2 pr-3">RPE</th>
+                <th class="py-2 pr-3">Nota</th>
+                <th class="py-2 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${logs.map(g => {
+                const p = state.players.find(x => x.id === g.playerId);
+                const att = g.attended !== false;
+                const canEdit = isCoach() || g.type === 'club' || g.type === 'extra';
+                return `<tr class="border-b border-slate-700/60 hover:bg-white/[0.02]">
+                  <td class="py-2.5 pr-3 text-xs whitespace-nowrap">${g.date}</td>
+                  <td class="py-2.5 pr-3 font-semibold">${p ? `<span class="clickable" onclick="openPlayerDetail('${p.id}')">${p.name}</span>` : 'Jugadora'}</td>
+                  <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200">${g.type.toUpperCase()}</span></td>
+                  <td class="py-2.5 pr-3 text-xs whitespace-nowrap">${att ? '<span class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300">Asistió</span>' : '<span class="px-2 py-0.5 rounded-full font-bold bg-rose-500/20 text-rose-300">No asistió</span>'}</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap">${getRpeBadge(g.rpe, att)}</td>
+                  <td class="py-2.5 pr-3 text-xs text-slate-300">${g.note || '-'}</td>
+                  <td class="py-2.5 text-right whitespace-nowrap">
+                    <div class="inline-flex gap-1">
+                      ${canEdit ? `<button class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold" title="Editar registro" onclick="startEditGym('${g.id}')">✏️</button>` : ''}
+                      ${isCoach() ? `<button class="px-2 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-xs" title="Eliminar registro" onclick="deleteGymLog('${g.id}')">🗑️</button>` : ''}
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="7" class="py-4 text-center text-xs text-slate-400">Sin registros aún.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function startEditGym(id) {
+    editingGymId = id;
+    renderAll();
+    const card = document.getElementById('playerGymCard');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function cancelEditGym() {
+    editingGymId = null;
+    renderAll();
+  }
+
+  function savePlayerGymLog() {
+    const playerId = document.getElementById('playerGymSelect').value;
+    const date = document.getElementById('playerGymDate').value;
+    const type = document.getElementById('playerGymType').value;
+    const attended = document.getElementById('playerGymAttended').value === 'true';
+    const rpe = attended ? Number(document.getElementById('playerGymRpe').value) : null;
+    const note = document.getElementById('playerGymNote').value.trim();
+
+    if (!playerId || !date) return;
+
+    if (editingGymId) {
+      const idx = state.gymLogs.findIndex(g => g.id === editingGymId);
+      if (idx !== -1) {
+        state.gymLogs[idx] = { ...state.gymLogs[idx], playerId, date, type, attended, rpe, note };
+      }
+      editingGymId = null;
+      showToast('Registro físico actualizado');
+    } else {
+      state.gymLogs.push({ id: 'g_' + Date.now(), catId: currentCatId, playerId, date, type, attended, rpe, note });
+      showToast('Registro de entrenamiento físico guardado');
+    }
+    saveState();
+    renderAll();
+  }
+
+  function addGymLog(mode) {
+    if (mode !== 'coach' || !isCoach()) return;
+    const playerId = document.getElementById('coachGymPlayer').value;
+    const date = document.getElementById('coachGymDate').value;
+    const type = document.getElementById('coachGymType').value;
+    const attended = document.getElementById('coachGymAttended').value === 'true';
+    const rpe = attended ? Number(document.getElementById('coachGymRpe').value) : null;
+    const note = document.getElementById('coachGymNote').value.trim();
+    if (!playerId || !date) return;
+    state.gymLogs.push({ id: 'g_' + Date.now(), catId: currentCatId, playerId, date, type, attended, rpe, note });
+    saveState();
+    showToast('Registro de entrenamiento físico guardado');
+    renderAll();
+  }
+
+  function deleteGymLog(id) {
+    if (!isCoach()) return;
+    if (editingGymId === id) editingGymId = null;
+    state.gymLogs = state.gymLogs.filter(g => g.id !== id);
+    saveState();
+    showToast('Registro eliminado', '🗑️');
+    renderAll();
+  }
+
+  function renderConvocatoria(el) {
+    const players = getPlayersByCat(currentCatId, true);
+    const callup = state.callups[currentCatId] || {
+      rival: '', date: todayISO(), time: '18:00', location: '', notes: '', playerIds: []
+    };
+    const selectedSet = new Set(callup.playerIds || []);
+    const calledPlayers = players.filter(p => selectedSet.has(p.id));
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">📣 Convocatoria Próximo Partido — ${getCat()?.name}</h2>
+            <p class="text-xs text-slate-400">Lista actualizada de jugadoras citadas</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+            ${calledPlayers.length} convocadas
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+          <div class="card-inner">
+            <div class="text-[11px] uppercase text-slate-400 font-bold">Rival</div>
+            <div class="text-sm sm:text-base font-extrabold mt-0.5">${callup.rival || 'A confirmar'}</div>
+          </div>
+          <div class="card-inner">
+            <div class="text-[11px] uppercase text-slate-400 font-bold">Fecha</div>
+            <div class="text-sm sm:text-base font-extrabold mt-0.5">${callup.date || '-'}</div>
+          </div>
+          <div class="card-inner">
+            <div class="text-[11px] uppercase text-slate-400 font-bold">Horario</div>
+            <div class="text-sm sm:text-base font-extrabold mt-0.5">${callup.time || '-'} hs</div>
+          </div>
+          <div class="card-inner">
+            <div class="text-[11px] uppercase text-slate-400 font-bold">Lugar / Cancha</div>
+            <div class="text-sm sm:text-base font-extrabold mt-0.5">${callup.location || 'A confirmar'}</div>
+          </div>
+        </div>
+
+        ${callup.notes ? `
+          <div class="rounded-xl px-4 py-2.5 mb-4 text-xs sm:text-sm bg-blue-500/15 border border-blue-400/30 text-blue-200">
+            <b>ℹ️ Indicaciones:</b> ${callup.notes}
+          </div>
+        ` : ''}
+
+        <h3 class="text-sm font-bold mb-2.5">Jugadoras Citadas</h3>
+        ${calledPlayers.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 mb-2">
+            ${calledPlayers.map((p, idx) => {
+              const st = getPlayerStats(p.id);
+              return `
+                <div class="card-inner flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-full accent-bg text-white text-xs font-black flex items-center justify-center">${idx + 1}</span>
+                    <span class="clickable font-bold text-sm" onclick="openPlayerDetail('${p.id}')">${p.name}</span>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-300">${st.emoji}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '<p class="text-xs text-slate-400">Aún no hay jugadoras seleccionadas en la convocatoria.</p>'}
+      </div>
+
+      ${isCoach() ? `
+        <div class="card">
+          <h3 class="font-extrabold text-base mb-3">✏️ Editar Convocatoria (Modo Entrenador)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+            <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Rival</label><input type="text" id="calRival" value="${(callup.rival || '').replace(/"/g, '&quot;')}" placeholder="Nombre del rival" /></div>
+            <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Fecha</label><input type="date" id="calDate" value="${callup.date || todayISO()}" /></div>
+            <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Hora</label><input type="time" id="calTime" value="${callup.time || '18:00'}" /></div>
+            <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Lugar</label><input type="text" id="calLoc" value="${(callup.location || '').replace(/"/g, '&quot;')}" placeholder="Sede / Cancha" /></div>
+          </div>
+          <div class="flex flex-col gap-1 mb-4">
+            <label class="text-xs text-slate-400">Indicaciones / Observaciones</label>
+            <input type="text" id="calNotes" value="${(callup.notes || '').replace(/"/g, '&quot;')}" placeholder="Ej: Llegar 45 min antes, llevar camiseta alternativa..." />
+          </div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-slate-300">Seleccioná las jugadoras convocadas:</span>
+            <div class="flex gap-2">
+              <button class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold" onclick="toggleAllCallup(true)">Marcar todas</button>
+              <button class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-semibold" onclick="toggleAllCallup(false)">Limpiar</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+            ${players.map(p => `
+              <label class="card-inner flex items-center gap-2.5 cursor-pointer hover:border-slate-500">
+                <input type="checkbox" class="cal-check w-4 h-4 accent-orange-500" value="${p.id}" ${selectedSet.has(p.id) ? 'checked' : ''} />
+                <span class="text-sm font-semibold">${p.name}</span>
+              </label>
+            `).join('')}
+          </div>
+          <button class="accent-bg text-white font-bold text-xs px-5 py-2.5 rounded-xl transition" onclick="saveCallup()">💾 Guardar Convocatoria</button>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function toggleAllCallup(checked) {
+    document.querySelectorAll('.cal-check').forEach(cb => cb.checked = checked);
+  }
+
+  function saveCallup() {
+    if (!isCoach()) return;
+    const playerIds = Array.from(document.querySelectorAll('.cal-check:checked')).map(cb => cb.value);
+    state.callups[currentCatId] = {
+      rival: document.getElementById('calRival').value.trim(),
+      date: document.getElementById('calDate').value,
+      time: document.getElementById('calTime').value,
+      location: document.getElementById('calLoc').value.trim(),
+      notes: document.getElementById('calNotes').value.trim(),
+      playerIds
+    };
+    saveState();
+    showToast('Convocatoria actualizada para el plantel', '📣');
+    renderAll();
+  }
+
+  function renderPartidos(el) {
+    const matches = state.matches.filter(m => m.catId === currentCatId).sort((a,b) => b.date.localeCompare(a.date));
+    el.innerHTML = `
+      ${isCoach() ? `
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-3">➕ Cargar Partido — ${getCat()?.name}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+          <div class="flex flex-col gap-1 sm:col-span-2 lg:col-span-3">
+            <label class="text-xs text-slate-400">Título del Partido</label>
+            <input type="text" id="mTitle" placeholder="Ej: Fecha 5 - Torneo Clausura / Semifinal Provincial"/>
+          </div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Fecha</label><input type="date" id="mDate" value="${todayISO()}"/></div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Rival</label><input type="text" id="mRival" placeholder="Nombre del rival"/></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Goles Club <span class="text-[10px] text-slate-500">(opcional)</span></label><input type="number" id="mOur" placeholder="Opcional" min="0"/></div>
+            <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Goles Rival <span class="text-[10px] text-slate-500">(opcional)</span></label><input type="number" id="mRiv" placeholder="Opcional" min="0"/></div>
+          </div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Goleadora Nuestro Club <span class="text-[10px] text-slate-500">(opcional)</span></label><input type="text" id="mOurScorer" placeholder="Ej: Camila López (8)"/></div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Goleadora Rival <span class="text-[10px] text-slate-500">(opcional)</span></label><input type="text" id="mRivScorer" placeholder="Ej: Ana Pérez (5)"/></div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs text-slate-400">Planilla del Partido (PDF o Imagen)</label>
+            <input type="file" id="mSheetFile" accept=".pdf,image/*" class="text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white file:text-xs file:font-semibold hover:file:bg-slate-600 cursor-pointer"/>
+          </div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Link de YouTube 1 (Principal)</label><input type="url" id="mVideo1" placeholder="https://youtube.com/..."/></div>
+          <div class="flex flex-col gap-1 sm:col-span-2"><label class="text-xs text-slate-400">Link de YouTube 2 (Opcional / 2° Tiempo)</label><input type="url" id="mVideo2" placeholder="https://youtube.com/..."/></div>
+        </div>
+        <button class="accent-bg text-white font-bold text-xs px-4 py-2.5 rounded-xl transition" onclick="addMatch()">Guardar Partido</button>
+      </div>` : ''}
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${matches.map(m => {
+          const hasScore = m.ourScore !== '' && m.ourScore !== null && m.ourScore !== undefined && m.rivalScore !== '' && m.rivalScore !== null && m.rivalScore !== undefined;
+          return `
+          <div class="card-inner flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <div>
+                  <h4 class="font-extrabold text-sm sm:text-base accent-text">${m.title || 'Partido Oficial'}</h4>
+                  <span class="text-xs text-slate-400">📅 ${m.date}</span>
+                </div>
+                ${isCoach() ? `<button class="px-2 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-xs" onclick="deleteMatch('${m.id}')">🗑️</button>` : ''}
+              </div>
+
+              <div class="flex items-center justify-between gap-2 text-center my-3 py-2.5 px-2 rounded-xl bg-slate-900/60 border border-slate-700/60">
+                <div class="flex-1">
+                  <b class="text-xs sm:text-sm block">${state.settings.clubName}</b>
+                  ${m.ourScorer ? `<span class="text-[11px] text-slate-300">⭐ ${m.ourScorer}</span>` : ''}
+                </div>
+                <div class="px-3 whitespace-nowrap">
+                  ${hasScore
+                    ? `<span class="text-2xl sm:text-3xl font-black">${m.ourScore} - ${m.rivalScore}</span>`
+                    : `<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-700/80 text-slate-300 border border-slate-600">Por disputar / Sin resultado</span>`
+                  }
+                </div>
+                <div class="flex-1">
+                  <b class="text-xs sm:text-sm block">${m.rival}</b>
+                  ${m.rivalScorer ? `<span class="text-[11px] text-slate-300">⭐ ${m.rivalScorer}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 pt-2 border-t border-slate-700/70">
+              ${m.sheetData ? `<a href="${m.sheetData}" download="${m.sheetName || 'planilla_partido'}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition">📄 ${m.sheetName ? 'Planilla' : 'Ver Planilla'}</a>` : ''}
+              ${m.videoUrl1 ? `<a href="${m.videoUrl1}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg accent-bg text-white text-xs font-semibold transition">▶️ Video 1</a>` : ''}
+              ${m.videoUrl2 ? `<a href="${m.videoUrl2}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-xs font-semibold transition">▶️ Video 2</a>` : ''}
+              ${!m.sheetData && !m.videoUrl1 && !m.videoUrl2 ? `<span class="text-[11px] text-slate-500">Sin archivos ni videos adjuntos</span>` : ''}
+            </div>
+          </div>
+        `;
+        }).join('') || '<p class="text-xs text-slate-400">No hay partidos cargados en esta categoría.</p>'}
+      </div>
+    `;
+  }
+
+  function addMatch() {
+    if (!isCoach()) return;
+    const rival = document.getElementById('mRival').value.trim();
+    if (!rival) {
+      showToast('Ingresá el nombre del rival', '⚠️');
+      return;
+    }
+
+    const fileInput = document.getElementById('mSheetFile');
+    const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+    const finalizeSave = (sheetData = '', sheetName = '', sheetType = '') => {
+      const ourScoreRaw = document.getElementById('mOur').value.trim();
+      const rivScoreRaw = document.getElementById('mRiv').value.trim();
+      state.matches.push({
+        id: 'm_' + Date.now(),
+        catId: currentCatId,
+        title: document.getElementById('mTitle').value.trim() || `vs ${rival}`,
+        date: document.getElementById('mDate').value,
+        rival,
+        ourScore: ourScoreRaw,
+        rivalScore: rivScoreRaw,
+        ourScorer: document.getElementById('mOurScorer').value.trim(),
+        rivalScorer: document.getElementById('mRivScorer').value.trim(),
+        videoUrl1: document.getElementById('mVideo1').value.trim(),
+        videoUrl2: document.getElementById('mVideo2').value.trim(),
+        sheetData,
+        sheetName,
+        sheetType
+      });
+      saveState();
+      showToast('Partido guardado correctamente');
+      renderAll();
+    };
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => finalizeSave(reader.result, file.name, file.type);
+      reader.onerror = () => {
+        showToast('No se pudo leer el archivo adjunto', '⚠️');
+        finalizeSave();
+      };
+      reader.readAsDataURL(file);
+    } else {
+      finalizeSave();
+    }
+  }
+
+  function deleteMatch(id) {
+    if (!isCoach()) return;
+    state.matches = state.matches.filter(m => m.id !== id);
+    saveState();
+    showToast('Partido eliminado', '🗑️');
+    renderAll();
+  }
+
+  function renderMensajes(el) {
+    const players = getPlayersByCat(currentCatId, true);
+    const cat = getCat();
+    const msgs = state.messages.filter(m => m.catId === currentCatId).sort((a,b) => b.date.localeCompare(a.date));
+    el.innerHTML = `
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-1">💬 Enviar Mensaje Privado al Entrenador</h3>
+        <p class="text-xs text-slate-400 mb-3">Solo el entrenador titular de <b class="text-slate-200">${cat?.name}</b> (<b class="text-slate-200">${cat?.coachName || 'Sin asignar'}</b>) podrá leer este mensaje.</p>
+        <div class="flex flex-col gap-1 mb-2.5">
+          <label class="text-xs text-slate-400">Tu nombre</label>
+          <select id="msgPlayer">${players.map(p => `<option value="${p.name}">${p.name}</option>`).join('')}</select>
+        </div>
+        <div class="flex flex-col gap-1 mb-3">
+          <label class="text-xs text-slate-400">Consulta o mensaje</label>
+          <textarea id="msgText" rows="3" placeholder="Escribí tu consulta..."></textarea>
+        </div>
+        <button class="accent-bg text-white font-bold text-xs px-4 py-2.5 rounded-xl transition" onclick="sendMessage()">📨 Enviar Mensaje Privado</button>
+      </div>
+
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-3">🔒 Bandeja Privada del Entrenador</h3>
+        ${isCoach() ? (msgs.map(m => `
+          <div class="card-inner border-l-4 mb-2.5" style="border-left-color: var(--accent);">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <b class="text-white">${m.playerName}</b>
+              <span class="text-slate-400">${m.date}</span>
+            </div>
+            <p class="text-sm text-slate-200">${m.text}</p>
+          </div>
+        `).join('') || '<p class="text-xs text-slate-400">No hay mensajes en esta categoría.</p>')
+        : '<p class="text-xs text-slate-400">🔒 Contenido privado. Activá el Modo Entrenador con la clave de esta categoría para ver los mensajes.</p>'}
+      </div>
+    `;
+  }
+
+  function sendMessage() {
+    const playerName = document.getElementById('msgPlayer').value;
+    const text = document.getElementById('msgText').value.trim();
+    if (!text) return;
+    state.messages.push({ id: 'msg_' + Date.now(), catId: currentCatId, playerName, date: todayISO(), text });
+    saveState();
+    showToast('Mensaje enviado de forma privada al entrenador', '📨');
+    renderAll();
+  }
+
+  function renderPlantel(el) {
+    const players = getPlayersByCat(currentCatId, false);
+    el.innerHTML = `
+      ${isCoach() ? `
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-3">➕ Agregar Jugadora a ${getCat()?.name}</h3>
+        <div class="flex flex-wrap gap-2">
+          <input type="text" id="newPlayerName" placeholder="Nombre y Apellido" class="flex-1 min-w-[200px]" />
+          <button class="accent-bg text-white font-bold text-xs px-4 py-2.5 rounded-xl transition" onclick="addPlayer()">Agregar</button>
+        </div>
+      </div>` : ''}
+
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-3">👥 Plantel — ${getCat()?.name}</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-[11px] uppercase text-slate-400">
+                <th class="py-2 pr-3">Jugadora</th>
+                <th class="py-2 pr-3">Estado</th>
+                <th class="py-2 pr-3">Asistencia</th>
+                ${isCoach() ? '<th class="py-2 text-right">Acción</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${players.map(p => {
+                const st = getPlayerStats(p.id);
+                return `<tr class="border-b border-slate-700/60">
+                  <td class="py-2.5 pr-3"><span class="clickable font-semibold" onclick="openPlayerDetail('${p.id}')">${p.name}</span></td>
+                  <td class="py-2.5 pr-3">${p.active ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Activa</span>' : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300">Dada de Baja</span>'}</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap text-xs sm:text-sm">${st.pct}% ${st.emoji}</td>
+                  ${isCoach() ? `<td class="py-2.5 text-right"><button class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition" onclick="togglePlayer('${p.id}')">${p.active ? 'Dar de Baja' : 'Reactivar'}</button></td>` : ''}
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function addPlayer() {
+    if (!isCoach()) return;
+    const name = document.getElementById('newPlayerName').value.trim();
+    if (!name) return;
+    state.players.push({ id: 'p_' + Date.now(), catId: currentCatId, name, active: true });
+    saveState();
+    showToast(`${name} agregada al plantel`);
+    renderAll();
+  }
+
+  function togglePlayer(id) {
+    if (!isCoach()) return;
+    const p = state.players.find(x => x.id === id);
+    if (p) p.active = !p.active;
+    saveState();
+    showToast(p.active ? `${p.name} reactivada` : `${p.name} dada de baja`, p.active ? '✅' : '⚠️');
+    renderAll();
+  }
+
+  function renderAlertas(el) {
+    if (!isCoach()) {
+      el.innerHTML = `<div class="card"><p class="text-xs text-slate-400">🔒 Sección exclusiva para Modo Entrenador.</p></div>`;
+      return;
+    }
+    const flagged = getPlayersByCat(currentCatId, true)
+      .map(p => ({ p, st: getPlayerStats(p.id) }))
+      .filter(x => x.st.absences14 > 3);
+    const bodyText = flagged.length
+      ? `Alerta quincenal (${getCat()?.name}):\n` + flagged.map(x => `- ${x.p.name}: ${x.st.absences14} faltas en los últimos 14 días`).join('\n')
+      : `Sin jugadoras con más de 3 faltas en los últimos 14 días en ${getCat()?.name}.`;
+    const mailto = `mailto:${encodeURIComponent(state.settings.coachEmail)}?subject=${encodeURIComponent('Reporte Quincenal Handball - ' + getCat()?.name)}&body=${encodeURIComponent(bodyText)}`;
+    window.__lastReportText = bodyText;
+
+    el.innerHTML = `
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-1">📧 Alertas Quincenales (&gt;3 faltas en 14 días)</h3>
+        <p class="text-xs text-slate-400 mb-3">Categoría: <b class="text-slate-200">${getCat()?.name}</b> · Entrenador: <b class="text-slate-200">${getCat()?.coachName || 'Titular'}</b></p>
+        ${flagged.length ? flagged.map(x => `
+          <div class="card-inner border-l-4 border-l-rose-500 mb-2.5 text-sm">
+            <b>${x.p.name}</b> — <span class="text-rose-300 font-bold">${x.st.absences14} ausencias</span> en los últimos 14 días (${x.st.pct}% general ${x.st.emoji})
+          </div>
+        `).join('') : '<p class="text-xs text-emerald-300 mb-3">✅ Ninguna jugadora supera las 3 faltas en los últimos 14 días.</p>'}
+        <div class="flex flex-wrap gap-2 mt-4">
+          <a href="${mailto}" class="px-4 py-2 rounded-xl accent-bg text-white font-bold text-xs transition">📧 Preparar Email</a>
+          <button class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs transition" onclick="copyReportText()">📋 Copiar Reporte</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function copyReportText() {
+    const text = window.__lastReportText || '';
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Reporte copiado al portapapeles', '📋');
+    } catch (e) {
+      showToast('No se pudo copiar el reporte', '⚠️');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function renderPersonalizar(el) {
+    if (!isCoach()) {
+      el.innerHTML = `<div class="card"><p class="text-xs text-slate-400">🔒 Sección exclusiva para Modo Entrenador.</p></div>`;
+      return;
+    }
+    const s = state.settings;
+    const cat = getCat();
+    const bgColor = s.bgColor || '#0f172a';
+    const cardColor = s.cardColor || '#1e293b';
+    const textColor = s.textColor || '#f8fafc';
+    const presets = [
+      { name: 'Naranja Handball', accent: '#f97316', bg: '#0f172a', card: '#1e293b', text: '#f8fafc' },
+      { name: 'Azul Noche',       accent: '#3b82f6', bg: '#0a0f1c', card: '#162036', text: '#f8fafc' },
+      { name: 'Verde Club',       accent: '#10b981', bg: '#071a14', card: '#112e24', text: '#f0fdf4' },
+      { name: 'Rojo Pasión',      accent: '#ef4444', bg: '#1a0b0e', card: '#2d1419', text: '#fef2f2' },
+      { name: 'Violeta',          accent: '#a855f7', bg: '#130b20', card: '#221536', text: '#faf5ff' }
+    ];
+
+    el.innerHTML = `
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-3">🧑‍🏫 Registro de Entrenador y Clave — ${cat.name}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Nombre del Entrenador Titular</label><input id="setCoachName" value="${cat.coachName || ''}" placeholder="Ej: Matías"/></div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Clave de acceso (${cat.name})</label><input id="setCatKey" value="${cat.key}"/></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-3">🖼️ Logo del Club y Fondos</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card-inner flex flex-col gap-2.5">
+            <label class="text-xs font-bold text-slate-200">Logo del Club (URL o Archivo Local)</label>
+            <div class="flex items-center gap-3">
+              <div id="logoPreviewBox" class="w-14 h-14 rounded-xl accent-bg flex items-center justify-center text-2xl overflow-hidden shrink-0 border border-slate-600">
+                ${s.logoUrl ? `<img src="${s.logoUrl}" class="w-full h-full object-cover" />` : '🤾‍♀️'}
+              </div>
+              <div class="flex flex-col gap-1.5 flex-1">
+                <input type="text" id="setLogo" value="${s.logoUrl || ''}" placeholder="https://... o subí un archivo" class="text-xs w-full" />
+                <div class="flex flex-wrap gap-2">
+                  <input type="file" id="setLogoFile" accept="image/*" onchange="handleImageUpload('setLogoFile','setLogo','logoPreviewBox','🤾‍♀️')" class="text-[11px] flex-1 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white file:text-[11px] file:font-semibold cursor-pointer"/>
+                  <button type="button" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-semibold" onclick="clearImageField('setLogo','logoPreviewBox','🤾‍♀️')">Quitar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-inner flex flex-col gap-2.5">
+            <label class="text-xs font-bold text-slate-200">Fondo General del Club (URL o Archivo)</label>
+            <input type="text" id="setBg" value="${s.bgUrl || ''}" placeholder="https://... o subí una imagen" class="text-xs w-full" />
+            <div class="flex flex-wrap gap-2">
+              <input type="file" id="setBgFile" accept="image/*" onchange="handleImageUpload('setBgFile','setBg',null,null)" class="text-[11px] flex-1 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white file:text-[11px] file:font-semibold cursor-pointer"/>
+              <button type="button" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-semibold" onclick="clearImageField('setBg',null,null)">Quitar</button>
+            </div>
+          </div>
+
+          <div class="card-inner md:col-span-2 flex flex-col gap-2.5">
+            <label class="text-xs font-bold text-slate-200">Fondo Exclusivo de la Categoría: <span class="accent-text">${cat.name}</span></label>
+            <p class="text-[11px] text-slate-400">Si esta categoría no tiene fondo propio, se usará el fondo general del club.</p>
+            <input type="text" id="setCatBg" value="${cat.bgUrl || ''}" placeholder="https://... o subí una imagen para ${cat.name}" class="text-xs w-full" />
+            <div class="flex flex-wrap gap-2">
+              <input type="file" id="setCatBgFile" accept="image/*" onchange="handleImageUpload('setCatBgFile','setCatBg',null,null)" class="text-[11px] flex-1 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white file:text-[11px] file:font-semibold cursor-pointer"/>
+              <button type="button" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-[11px] font-semibold" onclick="clearImageField('setCatBg',null,null)">Quitar fondo de categoría</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="font-extrabold text-base mb-3">🎨 Colores y Temas Rápidos</h3>
+        <div class="flex flex-wrap gap-2 mb-4">
+          ${presets.map(pr => `
+            <button type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-600 hover:scale-105 transition flex items-center gap-1.5"
+              style="background:${pr.card}; color:${pr.text};"
+              onclick="applyPresetTheme('${pr.accent}','${pr.bg}','${pr.card}','${pr.text}')">
+              <span class="w-3 h-3 rounded-full inline-block" style="background:${pr.accent};"></span>
+              ${pr.name}
+            </button>
+          `).join('')}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Color Principal / Acento</label><input type="color" id="setColor" value="${s.accentColor || '#f97316'}" class="h-10 p-1 cursor-pointer w-full"/></div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Fondo Base</label><input type="color" id="setBgColor" value="${bgColor}" class="h-10 p-1 cursor-pointer w-full"/></div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Color de Tarjetas</label><input type="color" id="setCardColor" value="${cardColor}" class="h-10 p-1 cursor-pointer w-full"/></div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Color de Texto</label><input type="color" id="setTextColor" value="${textColor}" class="h-10 p-1 cursor-pointer w-full"/></div>
+        </div>
+
+        <h3 class="font-extrabold text-base mb-3 pt-2 border-t border-slate-700">📝 Textos y Datos Generales</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Nombre del Club</label><input id="setClub" value="${s.clubName}"/></div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Subtítulo / Lema</label><input id="setSub" value="${s.subtitle}"/></div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Texto de Bienvenida</label><input id="setWel" value="${s.welcome}"/></div>
+          <div class="flex flex-col gap-1"><label class="text-xs text-slate-400">Email para Alertas</label><input id="setMail" value="${s.coachEmail}"/></div>
+        </div>
+        <button class="accent-bg text-white font-bold text-xs px-5 py-2.5 rounded-xl transition" onclick="saveSettings()">💾 Guardar Cambios</button>
+      </div>
+    `;
+  }
+
+  function handleImageUpload(fileInputId, targetInputId, previewBoxId, fallbackEmoji) {
+    const fileInput = document.getElementById(fileInputId);
+    const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const target = document.getElementById(targetInputId);
+      if (target) target.value = reader.result;
+      if (previewBoxId) {
+        const box = document.getElementById(previewBoxId);
+        if (box) box.innerHTML = `<img src="${reader.result}" class="w-full h-full object-cover" />`;
+      }
+      showToast('Imagen cargada. Hacé clic en Guardar Cambios.', '🖼️');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearImageField(targetInputId, previewBoxId, fallbackEmoji) {
+    const target = document.getElementById(targetInputId);
+    if (target) target.value = '';
+    if (previewBoxId) {
+      const box = document.getElementById(previewBoxId);
+      if (box) box.innerHTML = fallbackEmoji || '🤾‍♀️';
+    }
+  }
+
+  function applyPresetTheme(accent, bg, card, text) {
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('setColor', accent);
+    setVal('setBgColor', bg);
+    setVal('setCardColor', card);
+    setVal('setTextColor', text);
+    showToast('Tema aplicado en el formulario. Hacé clic en Guardar Cambios.', '🎨');
+  }
+
+  function saveSettings() {
+    if (!isCoach()) return;
+    const cat = getCat();
+    if (cat) {
+      cat.coachName = document.getElementById('setCoachName').value.trim() || cat.coachName;
+      cat.key = document.getElementById('setCatKey').value.trim() || cat.key;
+      const catBgEl = document.getElementById('setCatBg');
+      if (catBgEl) cat.bgUrl = catBgEl.value.trim();
+    }
+    state.settings.clubName = document.getElementById('setClub').value;
+    state.settings.subtitle = document.getElementById('setSub').value;
+    state.settings.welcome = document.getElementById('setWel').value;
+    state.settings.coachEmail = document.getElementById('setMail').value;
+    state.settings.bgUrl = document.getElementById('setBg').value.trim();
+    state.settings.logoUrl = document.getElementById('setLogo').value.trim();
+    state.settings.accentColor = document.getElementById('setColor').value;
+    state.settings.bgColor = document.getElementById('setBgColor').value;
+    state.settings.cardColor = document.getElementById('setCardColor').value;
+    state.settings.textColor = document.getElementById('setTextColor').value;
+    saveState();
+    showToast('Configuración guardada con éxito', '✨');
+    renderAll();
+  }
+
+  window.onload = function () {
+    renderAll();
+  };
+</script>
+</body>
+</html>
